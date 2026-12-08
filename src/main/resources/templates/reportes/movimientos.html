@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de movimientos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reportes')}"></nav>
+
+<main class="container-xl pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Movimientos por rango de fechas</h1>
+    <a th:href="@{/reportes}" class="btn btn-outline-secondary btn-sm">Reportes</a>
+  </div>
+
+  <!-- Filtros -->
+  <form th:action="@{/reportes/movimientos}" method="get" class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+          <label for="desde" class="form-label">Desde</label>
+          <input type="date" id="desde" name="desde" class="form-control" th:value="${desde}" required>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="hasta" class="form-label">Hasta</label>
+          <input type="date" id="hasta" name="hasta" class="form-control" th:value="${hasta}" required>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="tipo" class="form-label">Tipo</label>
+          <select id="tipo" name="tipo" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="#{${'tipo.' + t.name()}}"
+                    th:selected="${tipo != null and tipo == t}">Entrada</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="motivo" class="form-label">Motivo</label>
+          <select id="motivo" name="motivo" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="m : ${motivos}" th:value="${m.name()}" th:text="#{${'motivo.' + m.name()}}"
+                    th:selected="${motivo != null and motivo == m}">Motivo</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-fill">Consultar</button>
+          <a th:if="${reporte != null}"
+             th:href="@{/reportes/movimientos/excel(desde=${desde},hasta=${hasta},tipo=${tipo},motivo=${motivo})}"
+             class="btn btn-success">Excel</a>
+        </div>
+      </div>
+      <div class="form-text mt-2">Rango máximo de 366 días. Por defecto se muestra el mes en curso.</div>
+    </div>
+  </form>
+
+  <div th:if="${reporte != null}">
+    <!-- Resumen -->
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm"><div class="card-body py-3">
+          <div class="text-muted small">Movimientos</div>
+          <div class="fs-4 fw-semibold cifra" th:text="${#numbers.formatInteger(reporte.totalMovimientos, 1, 'COMMA')}">0</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm"><div class="card-body py-3">
+          <div class="text-muted small">Unidades ingresadas</div>
+          <div class="fs-4 fw-semibold text-success cifra" th:text="${#numbers.formatInteger(reporte.unidadesEntrada, 1, 'COMMA')}">0</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm"><div class="card-body py-3">
+          <div class="text-muted small">Unidades despachadas</div>
+          <div class="fs-4 fw-semibold text-danger cifra" th:text="${#numbers.formatInteger(reporte.unidadesSalida, 1, 'COMMA')}">0</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm"><div class="card-body py-3">
+          <div class="text-muted small">Variación neta</div>
+          <div class="fs-4 fw-semibold cifra" th:text="${#numbers.formatInteger(reporte.variacionNeta, 1, 'COMMA')}">0</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Detalle -->
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between">
+        <span class="fw-semibold">Detalle</span>
+        <span class="text-muted small"><span th:text="${reporte.filas.size()}">0</span> línea(s)</span>
+      </div>
+
+      <div th:if="${reporte.filas.isEmpty()}" class="card-body text-muted">
+        No hay movimientos en el periodo y con los filtros indicados.
+      </div>
+
+      <div th:if="${!reporte.filas.isEmpty()}" class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>N.°</th><th>Fecha y hora</th><th>Tipo</th><th>Motivo</th><th>Usuario</th><th>Tienda</th>
+              <th>Código</th><th>Modelo</th><th>Talla</th><th>Color</th><th class="text-end">Cant.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="f : ${reporte.filas}">
+              <td><a th:href="@{/movimientos/{id}(id=${f.idMovimiento})}" th:text="${f.idMovimiento}">1</a></td>
+              <td class="text-nowrap" th:text="${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+              <td>
+                <span class="badge"
+                      th:classappend="${f.tipo.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-danger'"
+                      th:text="#{${'tipo.' + f.tipo.name()}}">Entrada</span>
+              </td>
+              <td th:text="#{${'motivo.' + f.motivo.name()}}">Motivo</td>
+              <td th:text="${f.usuario}">Usuario</td>
+              <td th:text="${f.tienda != null} ? ${f.tienda} : '—'">—</td>
+              <td th:text="${f.codigoVariacion}">CAM-OXF-01-M</td>
+              <td th:text="${f.modelo}">Oxford</td>
+              <td th:text="${f.talla}">M</td>
+              <td th:text="${f.color}">Azul</td>
+              <td class="text-end cifra fw-semibold" th:text="${f.cantidad}">10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalle de movimiento')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('movimientos')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Movimiento N.° <span th:text="${mov.id}">1</span></h1>
+    <span class="badge fs-6"
+          th:classappend="${mov.tipoMovimiento.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-danger'"
+          th:text="#{${'tipo.' + mov.tipoMovimiento.name()}}">Entrada</span>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Fecha y hora</dt>
+        <dd class="col-sm-9" th:text="${#temporals.format(mov.fechaHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</dd>
+
+        <dt class="col-sm-3">Motivo</dt>
+        <dd class="col-sm-9" th:text="#{${'motivo.' + mov.motivo.name()}}">Motivo</dd>
+
+        <dt class="col-sm-3">Registrado por</dt>
+        <dd class="col-sm-9" th:text="${mov.usuario.nombre}">Usuario</dd>
+
+        <dt class="col-sm-3" th:if="${mov.tienda != null}">Tienda destino</dt>
+        <dd class="col-sm-9" th:if="${mov.tienda != null}" th:text="${mov.tienda.nombre}">Tienda</dd>
+
+        <dt class="col-sm-3">Observaciones</dt>
+        <dd class="col-sm-9 mb-0" th:text="${mov.observaciones != null} ? ${mov.observaciones} : '—'">—</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header fw-semibold">Ítems</div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Código</th><th>Producto</th><th>Talla</th><th>Color</th><th class="text-end">Cantidad</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="d : ${mov.detalles}">
+            <td th:text="${d.variacion.codigoVariacion}">CAM-OXF-01-M</td>
+            <td th:text="${d.variacion.producto.modelo}">Oxford Manga Larga</td>
+            <td th:text="${d.variacion.talla}">M</td>
+            <td th:text="${d.variacion.color}">Azul Marino</td>
+            <td class="text-end cifra" th:text="${d.cantidad}">10</td>
+          </tr>
+        </tbody>
+        <tfoot class="table-light">
+          <tr>
+            <th colspan="4" class="text-end">Total de unidades</th>
+            <th class="text-end cifra" th:text="${#aggregates.sum(mov.detalles.![cantidad])}">10</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a th:href="@{/movimientos}" class="btn btn-outline-secondary">Volver al historial</a>
+    <a th:href="@{/movimientos/entradas/nueva}" class="btn btn-success">Nueva entrada</a>
+    <a th:href="@{/movimientos/salidas/nueva}" class="btn btn-danger">Nueva salida</a>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

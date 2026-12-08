@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('usuarios')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Usuarios del sistema</h1>
+    <a th:href="@{/usuarios/nuevo}" class="btn btn-primary">Nuevo usuario</a>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${usuarios}" th:classappend="${u.estado.name() == 'INACTIVO'} ? 'text-muted'">
+            <td>
+              <span th:text="${u.nombre}">Nombre</span>
+              <span th:if="${u.id == idActual}" class="badge text-bg-light border ms-1">usted</span>
+            </td>
+            <td th:text="${u.correo}">correo@ejemplo.com</td>
+            <td>
+              <span class="badge"
+                    th:classappend="${u.rol.name() == 'ADMINISTRADOR'} ? 'text-bg-dark' : 'text-bg-info'"
+                    th:text="#{${'rol.' + u.rol.name()}}">Rol</span>
+            </td>
+            <td>
+              <span class="badge"
+                    th:classappend="${u.estado.name() == 'ACTIVO'} ? 'text-bg-success' : 'text-bg-secondary'"
+                    th:text="#{${'estado.' + u.estado.name()}}">Activo</span>
+            </td>
+            <td class="text-end">
+              <a th:href="@{/usuarios/{id}/editar(id=${u.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
+
+              <form th:if="${u.id != idActual and u.estado.name() == 'ACTIVO'}"
+                    th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post" class="d-inline"
+                    data-confirmacion="true" data-confirmacion-titulo="Desactivar usuario"
+                    data-confirmacion-boton="Desactivar"
+                    th:attr="data-confirmacion-mensaje=${'¿Desactivar a ' + u.nombre + '? No podrá volver a ingresar mientras esté inactivo.'}">
+                <input type="hidden" name="activar" value="false">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Desactivar</button>
+              </form>
+
+              <form th:if="${u.estado.name() == 'INACTIVO'}"
+                    th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post" class="d-inline">
+                <input type="hidden" name="activar" value="true">
+                <button type="submit" class="btn btn-sm btn-outline-success">Activar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tipo.name() == 'ENTRADA' ? 'Registrar entrada' : 'Registrar salida'})}"></head>
+<body th:with="esEntrada=${tipo.name() == 'ENTRADA'}">
+<nav th:replace="~{fragments/layout :: navbar('movimientos')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"
+        th:text="${esEntrada} ? 'Registrar entrada de mercadería' : 'Registrar salida de mercadería'">Registrar entrada</h1>
+    <span class="badge fs-6" th:classappend="${esEntrada} ? 'text-bg-success' : 'text-bg-danger'"
+          th:text="#{${'tipo.' + tipo.name()}}">Entrada</span>
+  </div>
+
+  <!-- Detalle de variantes sin stock suficiente (solo salidas) -->
+  <div th:if="${faltantes != null and !faltantes.isEmpty()}" class="card border-danger mb-3">
+    <div class="card-header text-bg-danger">Stock insuficiente</div>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Código</th><th class="text-end">Disponible</th><th class="text-end">Solicitado</th><th class="text-end">Faltan</th></tr></thead>
+        <tbody>
+          <tr th:each="f : ${faltantes}">
+            <td th:text="${f.codigoVariacion()}">CAM-OXF-01-M</td>
+            <td class="text-end cifra" th:text="${f.disponible()}">3</td>
+            <td class="text-end cifra" th:text="${f.solicitado()}">10</td>
+            <td class="text-end cifra fw-bold text-danger" th:text="${f.solicitado() - f.disponible()}">7</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <form id="formMovimiento" method="post"
+        th:action="${esEntrada} ? @{/movimientos/entradas} : @{/movimientos/salidas}"
+        th:object="${movimientoForm}"
+        th:attr="data-confirmar=${!esEntrada}" novalidate>
+
+    <!-- Errores de validación -->
+    <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+      <ul class="mb-0">
+        <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Error</li>
+      </ul>
+    </div>
+
+    <!-- Cabecera -->
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-semibold">Datos del movimiento</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="motivo" class="form-label">Motivo</label>
+            <select id="motivo" class="form-select" th:field="*{motivo}" th:errorclass="is-invalid"
+                    aria-describedby="errorMotivo" th:attr="aria-invalid=${#fields.hasErrors('motivo')}" required>
+              <option value="">-- Seleccione --</option>
+              <option th:each="m : ${motivos}" th:value="${m.name()}" th:text="#{${'motivo.' + m.name()}}">Motivo</option>
+            </select>
+            <div id="errorMotivo" class="invalid-feedback"
+                 th:text="${esEntrada} ? 'Selecciona el motivo para registrar esta entrada.' : 'Selecciona el motivo para registrar esta salida.'">
+              Selecciona el motivo para registrar este movimiento.
+            </div>
+          </div>
+
+          <div class="col-md-6 d-none" id="bloqueTienda" th:if="${!esEntrada}">
+            <label for="idTienda" class="form-label">Tienda destino</label>
+            <select id="idTienda" class="form-select" th:field="*{idTienda}" th:errorclass="is-invalid"
+                    aria-describedby="errorTienda" th:attr="aria-invalid=${#fields.hasErrors('idTienda')}">
+              <option value="">-- Seleccione --</option>
+              <option th:each="t : ${tiendas}" th:value="${t.id}" th:text="${t.nombre}">Gamarra - Sucursal 1</option>
+            </select>
+            <div id="errorTienda" class="invalid-feedback">Selecciona una tienda destino para completar el traslado.</div>
+          </div>
+
+          <div class="col-12">
+            <label for="observaciones" class="form-label">Observaciones</label>
+            <textarea id="observaciones" class="form-control" rows="2" maxlength="255"
+                      th:field="*{observaciones}" th:errorclass="is-invalid"></textarea>
+            <div id="ayudaObservaciones" class="form-text">Opcional.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ítems -->
+    <div class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Ítems</span>
+        <button type="button" id="btnAgregar" class="btn btn-sm btn-outline-primary">+ Agregar producto</button>
+      </div>
+      <div th:if="${variaciones.isEmpty()}" class="alert alert-warning rounded-0 mb-0">
+        Aún no hay variaciones en el catálogo.
+        <a th:href="@{/productos/nuevo}" class="alert-link">Registra un producto</a> y sus variaciones antes de continuar.
+      </div>
+      <div class="table-responsive">
+        <table class="table tabla-items mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Producto, talla, color o código</th>
+              <th style="width: 150px;">Cantidad</th>
+              <th style="width: 60px;"></th>
+            </tr>
+          </thead>
+          <tbody id="filasItems">
+            <tr class="fila-item" th:each="item, stat : *{items}">
+              <td>
+                <div class="buscador-producto">
+                  <input type="text" class="form-control campo-producto" autocomplete="off"
+                         placeholder="Empieza a escribir para buscar..." aria-label="Buscar producto, talla, color o código"
+                         role="combobox" aria-autocomplete="list" aria-expanded="false">
+                  <div class="sugerencias-producto d-none" role="listbox"></div>
+                </div>
+                <input type="hidden" class="campo-codigo"
+                       th:field="*{items[__${stat.index}__].codigoVariacion}">
+                <div class="form-text detalle-variacion" aria-live="polite"></div>
+              </td>
+              <td>
+                <input type="number" min="1" class="form-control campo-cantidad"
+                       placeholder="Unidades" aria-label="Cantidad"
+                       th:field="*{items[__${stat.index}__].cantidad}" th:errorclass="is-invalid">
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm btn-quitar" title="Quitar ítem">&times;</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer text-muted small">
+        Busca por nombre, talla, color o código. Después indica las unidades; pulsa <kbd>Enter</kbd> en cantidad para añadir otra fila.
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <a th:href="@{/}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn"
+              th:classappend="${esEntrada} ? 'btn-success' : 'btn-danger'"
+              th:text="${esEntrada} ? 'Registrar entrada' : 'Registrar salida'">Registrar</button>
+    </div>
+  </form>
+
+  <div class="modal fade" id="confirmarSalidaModal" tabindex="-1"
+       aria-labelledby="tituloConfirmarSalida" aria-describedby="detalleConfirmarSalida"
+       aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-0 pb-0">
+          <div class="d-flex align-items-center gap-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger fw-bold"
+                  style="width: 44px; height: 44px;" aria-hidden="true">!</span>
+            <div>
+              <h2 class="modal-title fs-5 mb-0" id="tituloConfirmarSalida">Confirmar salida</h2>
+              <span class="small text-muted">Revisa el movimiento antes de continuar</span>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <p id="detalleConfirmarSalida" class="mb-3">
+            El stock de los productos seleccionados se descontará del inventario.
+          </p>
+          <div class="d-flex justify-content-between align-items-center rounded bg-light px-3 py-2">
+            <span>Ítems en esta salida</span>
+            <strong id="cantidadItemsConfirmar" class="badge text-bg-danger fs-6" aria-live="polite">0</strong>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Seguir editando</button>
+          <button type="button" id="btnConfirmarSalida" class="btn btn-danger">Confirmar salida</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plantilla de fila nueva (los name/id los asigna el JS) -->
+  <template id="plantillaFila">
+    <tr class="fila-item">
+      <td>
+        <div class="buscador-producto">
+          <input type="text" class="form-control campo-producto" autocomplete="off"
+                 placeholder="Empieza a escribir para buscar..." aria-label="Buscar producto, talla, color o código"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false">
+          <div class="sugerencias-producto d-none" role="listbox"></div>
+        </div>
+        <input type="hidden" class="campo-codigo">
+        <div class="form-text detalle-variacion" aria-live="polite"></div>
+      </td>
+      <td><input type="number" min="1" class="form-control campo-cantidad" placeholder="Unidades" aria-label="Cantidad"></td>
+      <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm btn-quitar" title="Quitar ítem">&times;</button></td>
+    </tr>
+  </template>
+  <template id="catalogoVariaciones">
+    <div th:each="v : ${variaciones}"
+         th:attr="data-codigo=${v.codigoVariacion},data-stock=${v.stockActual},data-modelo=${v.producto.modelo},data-talla=${v.talla},data-color=${v.color},data-label=${v.producto.modelo + ' · ' + v.talla + ' · ' + v.color + ' · ' + v.codigoVariacion}"></div>
+  </template>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/movimiento-form.js}"></script>
+</body>
+</html>

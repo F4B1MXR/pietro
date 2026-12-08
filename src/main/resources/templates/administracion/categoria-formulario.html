@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${esNuevo ? 'Nueva categoría' : 'Editar categoría'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('categorias')}"></nav>
+
+<main class="container pb-5" style="max-width: 720px;">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h1 class="h3 mb-3" th:text="${esNuevo ? 'Nueva categoría' : 'Editar categoría'}">Nueva categoría</h1>
+  <form th:object="${categoriaForm}" method="post" class="card shadow-sm"
+        data-validacion-personalizada novalidate
+        th:action="${esNuevo} ? @{/categorias} : @{/categorias/{id}(id=${categoriaId})}">
+    <div class="card-body">
+      <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+        <ul class="mb-0">
+          <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Error</li>
+        </ul>
+      </div>
+      <div class="mb-3">
+        <label for="nombreCategoria" class="form-label">Nombre</label>
+        <input type="text" id="nombreCategoria" class="form-control" maxlength="80"
+               th:field="*{nombreCategoria}" th:errorclass="is-invalid" required>
+      </div>
+      <div class="mb-3">
+        <label for="descripcion" class="form-label">Descripción</label>
+        <textarea id="descripcion" class="form-control" rows="3" maxlength="255"
+                  th:field="*{descripcion}" th:errorclass="is-invalid"></textarea>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a th:href="@{/categorias}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary"
+              th:text="${esNuevo ? 'Crear categoría' : 'Guardar cambios'}">Guardar</button>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

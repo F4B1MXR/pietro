@@ -1,0 +1,137 @@
+@startuml
+title Diagrama de componentes - Sistema de inventario
+left to right direction
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam packageTitleAlignment center
+
+actor "Usuario" as user
+
+package "Cliente" as Client #FFF2CC {
+  component "Navegador web" as browser {
+    portout browserHttp
+  }
+}
+
+interface "HTTP" as httpApi
+
+package "Servidor Spring Boot" as Server #F2F2F2 {
+  package "Seguridad" as Security #D9EAD3 {
+    component "Spring Security" as security
+    component "UsuarioDetallesService" as userDetails
+    component "BCryptPasswordEncoder" as passwordEncoder
+  }
+
+  package "Presentacion" as Presentation #D9EAF7 {
+    component "Servidor web Spring Boot" as webServer {
+      portin serverHttp
+    }
+    component "DispatcherServlet Spring MVC" as springMvc
+    component "Controladores MVC" as controllers
+    component "Vistas Thymeleaf" as views
+  }
+
+  package "Logica de negocio" as Business #EADCF8 {
+    component "CatalogoService" as catalogService
+    component "AdministracionCatalogoService" as adminCatalogService
+    component "MovimientoService" as movementService
+    component "ConsultaStockService" as stockService
+    component "ReporteService" as reportService
+    component "ExcelReporteService" as excelService
+    component "UsuarioService" as userService
+    component "UsuarioActual" as currentUser
+  }
+
+  interface "Generacion XLSX" as xlsxApi
+
+  package "Persistencia y bibliotecas" as Persistence #DDEBF7 {
+    component "Apache POI" as poi
+    component "Repositorios Spring Data JPA" as repositories
+    component "Entidades JPA" as entities
+    component "Hibernate ORM" as hibernate
+    component "MySQL Connector/J" as mysqlDriver
+  }
+
+  interface "JDBC" as jdbcApi
+  database "MySQL" as mysql
+}
+
+' Interfaces circulares y puertos de entrada/salida.
+user --> browser
+browserHttp ..> httpApi
+httpApi -- serverHttp
+hibernate ..> jdbcApi
+jdbcApi -- mysqlDriver
+mysqlDriver --> mysql
+controllers ..> xlsxApi : solicita exportacion
+xlsxApi -- excelService
+excelService --> poi : genera XLSX
+
+' Flujo de solicitudes y renderizado de paginas.
+webServer --> security : solicitudes HTTP
+security --> springMvc : solicitudes autorizadas
+springMvc --> controllers : invoca controladores
+controllers --> views : prepara modelo
+views --> browser : HTML
+security --> userDetails : autentica
+userDetails --> repositories : busca usuario
+
+' Controladores agrupados por sus casos de uso.
+controllers --> catalogService : productos y variaciones
+controllers --> adminCatalogService : categorias y tiendas
+controllers --> movementService : entradas y salidas
+controllers --> stockService : existencias y alertas
+controllers --> reportService : consultas de reportes
+controllers --> userService : administracion de usuarios
+controllers --> currentUser : identidad de sesion
+userService --> passwordEncoder : codifica contrasenas
+
+' Acceso a datos compartido por los servicios.
+catalogService --> repositories
+adminCatalogService --> repositories
+movementService --> repositories
+stockService --> repositories
+reportService --> repositories
+userService --> repositories
+repositories --> entities : lee y persiste
+entities --> hibernate : mapeo ORM
+
+' Ordena las capas en columnas y los componentes de cada capa en vertical.
+Client -[hidden]right- Server
+Security -[hidden]right- Presentation
+Presentation -[hidden]right- Business
+Business -[hidden]right- Persistence
+
+security -[hidden]down- userDetails
+userDetails -[hidden]down- passwordEncoder
+
+webServer -[hidden]down- springMvc
+springMvc -[hidden]down- controllers
+controllers -[hidden]down- views
+
+catalogService -[hidden]down- adminCatalogService
+adminCatalogService -[hidden]down- movementService
+movementService -[hidden]down- stockService
+stockService -[hidden]down- reportService
+reportService -[hidden]down- excelService
+excelService -[hidden]down- userService
+userService -[hidden]down- currentUser
+
+poi -[hidden]down- repositories
+repositories -[hidden]down- entities
+entities -[hidden]down- hibernate
+hibernate -[hidden]down- mysqlDriver
+mysqlDriver -[hidden]down- mysql
+
+legend bottom
+  Circulo = interfaz UML o contrato logico
+  Cuadrado en el borde = puerto de entrada o salida
+  Flecha discontinua = interfaz requerida por el consumidor
+  Exportacion XLSX es un contrato logico, no una interfaz Java declarada
+endlegend
+
+@enduml

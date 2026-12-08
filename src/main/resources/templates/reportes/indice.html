@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reportes')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h1 class="h3 mb-3">Reportes</h1>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h5">Movimientos por rango de fechas</h2>
+          <p class="text-muted">Entradas y salidas del periodo, con filtros por tipo y motivo, totales de unidades y exportación a Excel.</p>
+          <a th:href="@{/reportes/movimientos}" class="btn btn-primary">Abrir reporte</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h5">Existencias</h2>
+          <p class="text-muted">Stock actual por modelo, talla y color, con la opción de ver solo las variantes en alerta, y exportación a Excel.</p>
+          <a th:href="@{/reportes/existencias}" class="btn btn-primary">Abrir reporte</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

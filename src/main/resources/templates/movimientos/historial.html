@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historial de movimientos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('movimientos')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Historial de movimientos</h1>
+    <div class="btn-group" role="group" aria-label="Filtrar por tipo">
+      <a th:href="@{/movimientos}" class="btn btn-outline-secondary"
+         th:classappend="${tipoFiltro == null} ? 'active'">Todos</a>
+      <a th:href="@{/movimientos(tipo='ENTRADA')}" class="btn btn-outline-success"
+         th:classappend="${tipoFiltro != null and tipoFiltro.name() == 'ENTRADA'} ? 'active'">Entradas</a>
+      <a th:href="@{/movimientos(tipo='SALIDA')}" class="btn btn-outline-danger"
+         th:classappend="${tipoFiltro != null and tipoFiltro.name() == 'SALIDA'} ? 'active'">Salidas</a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div th:if="${movimientos.isEmpty()}" class="card-body text-muted">Aún no hay movimientos registrados.</div>
+
+    <div th:if="${!movimientos.isEmpty()}" class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>N.°</th><th>Fecha y hora</th><th>Tipo</th><th>Motivo</th><th>Usuario</th><th>Tienda</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="m : ${movimientos}">
+            <td class="cifra" th:text="${m.id}">1</td>
+            <td th:text="${#temporals.format(m.fechaHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+            <td>
+              <span class="badge"
+                    th:classappend="${m.tipoMovimiento.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-danger'"
+                    th:text="#{${'tipo.' + m.tipoMovimiento.name()}}">Entrada</span>
+            </td>
+            <td th:text="#{${'motivo.' + m.motivo.name()}}">Motivo</td>
+            <td th:text="${m.usuario.nombre}">Usuario</td>
+            <td th:text="${m.tienda != null} ? ${m.tienda.nombre} : '—'">—</td>
+            <td class="text-end"><a th:href="@{/movimientos/{id}(id=${m.id})}" class="btn btn-sm btn-outline-primary">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer text-muted small">Se muestran los últimos 200 movimientos.</div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

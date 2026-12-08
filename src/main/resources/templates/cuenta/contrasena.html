@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cambiar contraseña')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<main class="container pb-5" style="max-width: 560px;">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h1 class="h3 mb-3">Cambiar mi contraseña</h1>
+
+  <form th:action="@{/cuenta/contrasena}" th:object="${cambioForm}" method="post" class="card shadow-sm">
+    <div class="card-body">
+
+      <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+        <ul class="mb-0">
+          <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Error</li>
+        </ul>
+      </div>
+
+      <div class="mb-3">
+        <label for="contrasenaActual" class="form-label">Contraseña actual</label>
+        <input type="password" id="contrasenaActual" class="form-control" autocomplete="current-password"
+               th:field="*{contrasenaActual}" th:errorclass="is-invalid" required>
+      </div>
+      <div class="mb-3">
+        <label for="nuevaContrasena" class="form-label">Nueva contraseña</label>
+        <input type="password" id="nuevaContrasena" class="form-control" autocomplete="new-password" maxlength="72"
+               th:field="*{nuevaContrasena}" th:errorclass="is-invalid" required>
+        <div class="form-text">Entre 8 y 72 caracteres, con al menos una letra y un número.</div>
+      </div>
+      <div class="mb-0">
+        <label for="confirmarContrasena" class="form-label">Confirmar nueva contraseña</label>
+        <input type="password" id="confirmarContrasena" class="form-control" autocomplete="new-password" maxlength="72"
+               th:field="*{confirmarContrasena}" th:errorclass="is-invalid" required>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a th:href="@{/}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Actualizar contraseña</button>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

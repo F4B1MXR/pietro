@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<main class="container pb-5" style="max-width: 640px;">
+  <div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+      <div class="display-4 fw-bold text-secondary">403</div>
+      <p class="lead mb-1">No tiene permiso para acceder a esta sección.</p>
+      <p class="text-muted mb-4">Si cree que es un error, comuníquese con un administrador.</p>
+      <a th:href="@{/}" class="btn btn-primary">Volver al inicio</a>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

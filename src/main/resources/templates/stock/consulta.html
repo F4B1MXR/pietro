@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Consulta de existencias')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('stock')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Consulta de existencias</h1>
+    <a th:href="@{/stock/alertas}" class="btn btn-outline-danger">Ver alertas de stock bajo</a>
+  </div>
+
+  <!-- Filtros -->
+  <form th:action="@{/stock}" method="get" class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label for="modelo" class="form-label">Modelo</label>
+          <input type="text" id="modelo" name="modelo" class="form-control" th:value="${modelo}" placeholder="Ej: Oxford">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="talla" class="form-label">Talla</label>
+          <input type="text" id="talla" name="talla" class="form-control" th:value="${talla}" placeholder="M">
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="color" class="form-label">Color</label>
+          <input type="text" id="color" name="color" class="form-control" th:value="${color}" placeholder="Azul">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-fill">Buscar</button>
+          <a th:href="@{/stock}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Resultados -->
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between">
+      <span class="fw-semibold">Resultados</span>
+      <span class="text-muted small"><span th:text="${variaciones.size()}">0</span> variación(es)</span>
+    </div>
+
+    <div th:if="${variaciones.isEmpty()}" class="card-body text-muted">
+      No se encontraron variaciones con esos criterios.
+    </div>
+
+    <div th:if="${!variaciones.isEmpty()}" class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Código</th><th>Modelo</th><th>Talla</th><th>Color</th>
+              <th class="text-end">Stock actual</th><th class="text-end">Mínimo</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="v : ${variaciones}" th:classappend="${v.stockBajo} ? 'table-warning'">
+            <td class="fw-semibold" th:text="${v.codigoVariacion}">CAM-OXF-01-M-AZM</td>
+            <td th:text="${v.producto.modelo}">Oxford Manga Larga</td>
+            <td th:text="${v.talla}">M</td>
+            <td th:text="${v.color}">Azul Marino</td>
+            <td class="text-end cifra fw-bold" th:text="${v.stockActual}">12</td>
+            <td class="text-end cifra" th:text="${v.stockMinimo}">5</td>
+            <td><span th:replace="~{fragments/layout :: estadoStock(${v})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

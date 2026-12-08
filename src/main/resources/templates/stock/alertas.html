@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertas de stock bajo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('stock')}"></nav>
+
+<main class="container pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Alertas de stock bajo</h1>
+    <a th:href="@{/movimientos/entradas/nueva}" class="btn btn-success">Registrar entrada</a>
+  </div>
+
+  <div class="card shadow-sm">
+    <div th:if="${variaciones.isEmpty()}" class="card-body text-success">
+      No hay alertas: todas las variantes superan su stock mínimo.
+    </div>
+
+    <div th:if="${!variaciones.isEmpty()}">
+      <div class="card-header text-bg-danger">
+        <span th:text="${variaciones.size()}">0</span> variación(es) requieren reabastecimiento
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Código</th><th>Modelo</th><th>Talla</th><th>Color</th>
+                <th class="text-end">Stock</th><th class="text-end">Mínimo</th>
+                <th class="text-end">Bajo el mínimo</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="v : ${variaciones}">
+              <td class="fw-semibold" th:text="${v.codigoVariacion}">CAM-OXF-01-M-AZM</td>
+              <td th:text="${v.producto.modelo}">Oxford Manga Larga</td>
+              <td th:text="${v.talla}">M</td>
+              <td th:text="${v.color}">Azul Marino</td>
+              <td class="text-end cifra fw-bold text-danger" th:text="${v.stockActual}">2</td>
+              <td class="text-end cifra" th:text="${v.stockMinimo}">5</td>
+              <td class="text-end cifra"
+                  th:text="${v.stockMinimo > v.stockActual ? v.stockMinimo - v.stockActual : 0}">3</td>
+              <td><span th:replace="~{fragments/layout :: estadoStock(${v})}"></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de existencias')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reportes')}"></nav>
+
+<main class="container-xl pb-5">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Reporte de existencias</h1>
+    <a th:href="@{/reportes}" class="btn btn-outline-secondary btn-sm">Reportes</a>
+  </div>
+
+  <!-- Filtros -->
+  <form th:action="@{/reportes/existencias}" method="get" class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label for="modelo" class="form-label">Modelo</label>
+          <input type="text" id="modelo" name="modelo" class="form-control" th:value="${modelo}" placeholder="Ej: Oxford">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="talla" class="form-label">Talla</label>
+          <input type="text" id="talla" name="talla" class="form-control" th:value="${talla}" placeholder="M">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="color" class="form-label">Color</label>
+          <input type="text" id="color" name="color" class="form-control" th:value="${color}" placeholder="Azul">
+        </div>
+        <div class="col-md-2">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="soloBajos" name="soloBajos" value="true"
+                   th:checked="${soloBajos}">
+            <label class="form-check-label" for="soloBajos">Solo stock bajo</label>
+          </div>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-fill">Consultar</button>
+          <a th:href="@{/reportes/existencias/excel(modelo=${modelo},talla=${talla},color=${color},soloBajos=${soloBajos})}"
+             class="btn btn-success">Excel</a>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Resumen -->
+  <div class="row g-3 mb-3">
+    <div class="col-4">
+      <div class="card shadow-sm"><div class="card-body py-3">
+        <div class="text-muted small">Variantes</div>
+        <div class="fs-4 fw-semibold cifra" th:text="${#numbers.formatInteger(reporte.totalVariaciones, 1, 'COMMA')}">0</div>
+      </div></div>
+    </div>
+    <div class="col-4">
+      <div class="card shadow-sm"><div class="card-body py-3">
+        <div class="text-muted small">Unidades en stock</div>
+        <div class="fs-4 fw-semibold cifra" th:text="${#numbers.formatInteger(reporte.totalUnidades, 1, 'COMMA')}">0</div>
+      </div></div>
+    </div>
+    <div class="col-4">
+      <div class="card shadow-sm"><div class="card-body py-3">
+        <div class="text-muted small">En alerta</div>
+        <div class="fs-4 fw-semibold cifra"
+             th:classappend="${reporte.variacionesEnAlerta > 0} ? 'text-danger' : 'text-success'"
+             th:text="${reporte.variacionesEnAlerta}">0</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Detalle -->
+  <div class="card shadow-sm">
+    <div th:if="${reporte.filas.isEmpty()}" class="card-body text-muted">
+      No se encontraron variantes con esos criterios.
+    </div>
+
+    <div th:if="${!reporte.filas.isEmpty()}" class="table-responsive">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Código</th><th>Producto</th><th>Modelo</th><th>Categoría</th><th>Talla</th><th>Color</th>
+            <th class="text-end">Stock</th><th class="text-end">Mínimo</th><th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="f : ${reporte.filas}" th:classappend="${f.stockBajo} ? 'table-warning'">
+            <td class="fw-semibold" th:text="${f.codigoVariacion}">CAM-OXF-01-M</td>
+            <td th:text="${f.codigoProducto}">CAM-OXF-01</td>
+            <td th:text="${f.modelo}">Oxford</td>
+            <td th:text="${f.categoria}">Camisas</td>
+            <td th:text="${f.talla}">M</td>
+            <td th:text="${f.color}">Azul</td>
+            <td class="text-end cifra fw-bold" th:text="${f.stockActual}">12</td>
+            <td class="text-end cifra" th:text="${f.stockMinimo}">5</td>
+            <td><span th:replace="~{fragments/layout :: estadoStock(${f})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

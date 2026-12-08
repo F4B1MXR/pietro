@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${esNuevo ? 'Nuevo usuario' : 'Editar usuario'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('usuarios')}"></nav>
+
+<main class="container pb-5" style="max-width: 720px;">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h1 class="h3 mb-3" th:text="${esNuevo} ? 'Registrar usuario' : 'Editar usuario'">Registrar usuario</h1>
+
+  <form id="formUsuario" th:object="${usuarioForm}" method="post" class="card shadow-sm"
+        data-validacion-personalizada novalidate
+        th:action="${esNuevo} ? @{/usuarios} : @{/usuarios/{id}(id=${usuarioId})}">
+    <div class="card-body">
+
+      <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+        <ul class="mb-0">
+          <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Error</li>
+        </ul>
+      </div>
+
+      <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre completo</label>
+        <input type="text" id="nombre" class="form-control" maxlength="100"
+               th:field="*{nombre}" th:errorclass="is-invalid" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="correo" class="form-label">Correo (será su usuario de ingreso)</label>
+        <input type="email" id="correo" class="form-control" maxlength="120" autocomplete="off"
+               th:field="*{correo}" th:errorclass="is-invalid" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="rol" class="form-label">Rol</label>
+        <select id="rol" class="form-select" th:field="*{rol}" th:errorclass="is-invalid" required>
+          <option value="">-- Seleccione --</option>
+          <option th:each="r : ${roles}" th:value="${r.name()}" th:text="#{${'rol.' + r.name()}}">Rol</option>
+        </select>
+        <div class="form-text">
+          Administrador: acceso total, incluida la gestión de usuarios.
+          Encargado de almacén: inventario, catálogo y consultas.
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="contrasena" class="form-label"
+                 th:text="${esNuevo} ? 'Contraseña' : 'Nueva contraseña'">Contraseña</label>
+          <input type="password" id="contrasena" class="form-control" autocomplete="new-password" maxlength="72"
+                 th:field="*{contrasena}" th:errorclass="is-invalid" th:required="${esNuevo}">
+        </div>
+        <div class="col-md-6">
+          <label for="confirmarContrasena" class="form-label">Confirmar contraseña</label>
+          <input type="password" id="confirmarContrasena" class="form-control" autocomplete="new-password" maxlength="72"
+                 th:field="*{confirmarContrasena}" th:required="${esNuevo}">
+        </div>
+      </div>
+      <div class="form-text mt-2">
+        Entre 8 y 72 caracteres, con al menos una letra y un número.
+        <span th:if="${!esNuevo}">Déjela en blanco para no cambiarla.</span>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary" th:text="${esNuevo} ? 'Crear usuario' : 'Guardar cambios'">Guardar</button>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

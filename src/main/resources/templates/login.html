@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ingreso')}"></head>
+<body class="login-page">
+<main class="container">
+  <div class="row justify-content-center align-items-center min-vh-100">
+    <div class="col-11 col-sm-8 col-md-5 col-lg-4">
+      <div class="card shadow">
+        <div class="card-body p-4">
+          <img class="login-logo" th:src="@{/images/logo.jpeg}" alt="Logo Andree Moretti - Pietro Santino">
+          <h1 class="h5 text-center mb-1">Acceso al sistema</h1>
+          <p class="text-center text-muted mb-1">Gestión de inventario</p>
+          <p class="text-center text-muted mb-4">Andree Moretti - Pietro Santino</p>
+
+          <div th:if="${param.error}" class="alert alert-danger py-2">Correo o contraseña incorrectos, o usuario inactivo.</div>
+          <div th:if="${param.logout}" class="alert alert-success py-2">Sesión cerrada correctamente.</div>
+
+          <form id="formLogin" th:action="@{/login}" method="post" novalidate>
+            <div class="mb-3">
+              <label for="username" class="form-label">Correo</label>
+              <input type="email" class="form-control" id="username" name="username"
+                     aria-describedby="errorUsername" aria-invalid="false" required autofocus>
+              <div id="errorUsername" class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Contraseña</label>
+              <input type="password" class="form-control" id="password" name="password"
+                     aria-describedby="errorPassword" aria-invalid="false" required>
+              <div id="errorPassword" class="invalid-feedback">Ingresa tu contraseña.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/login-form.js}"></script>
+</body>
+</html>

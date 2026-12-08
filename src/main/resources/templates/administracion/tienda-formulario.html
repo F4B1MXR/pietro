@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${esNuevo ? 'Nueva tienda' : 'Editar tienda'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('tiendas')}"></nav>
+
+<main class="container pb-5" style="max-width: 720px;">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <h1 class="h3 mb-3" th:text="${esNuevo ? 'Nueva tienda' : 'Editar tienda'}">Nueva tienda</h1>
+  <form th:object="${tiendaForm}" method="post" class="card shadow-sm"
+        data-validacion-personalizada novalidate
+        th:action="${esNuevo} ? @{/tiendas} : @{/tiendas/{id}(id=${tiendaId})}">
+    <div class="card-body">
+      <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+        <ul class="mb-0">
+          <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Error</li>
+        </ul>
+      </div>
+      <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre</label>
+        <input type="text" id="nombre" class="form-control" maxlength="100"
+               th:field="*{nombre}" th:errorclass="is-invalid" required>
+      </div>
+      <div class="mb-3">
+        <label for="ubicacion" class="form-label">Ubicación</label>
+        <input type="text" id="ubicacion" class="form-control" maxlength="200"
+               th:field="*{ubicacion}" th:errorclass="is-invalid">
+      </div>
+      <div class="mb-3">
+        <label for="estado" class="form-label">Estado</label>
+        <select id="estado" class="form-select" th:field="*{estado}" th:errorclass="is-invalid" required>
+          <option value="">-- Seleccione --</option>
+          <option th:each="estado : ${estadosTienda}" th:value="${estado}"
+                  th:text="${estado.name() == 'OPERATIVA' ? 'Operativa' : 'Cerrada'}">Operativa</option>
+        </select>
+        <div class="form-text">Las tiendas cerradas no estarán disponibles como destino de traslados.</div>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a th:href="@{/tiendas}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary"
+              th:text="${esNuevo ? 'Crear tienda' : 'Guardar cambios'}">Guardar</button>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
