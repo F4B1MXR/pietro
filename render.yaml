@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: inventario-pietro-santino
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "4"
+      - key: APP_ADMIN_CONTRASENA
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: THYMELEAF_CACHE
+        value: "true"
